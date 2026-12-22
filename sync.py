@@ -23,8 +23,10 @@ import shutil
 from datetime import date
 from pathlib import Path
 
-NOTES = Path(r"E:\a2_QianRuShi\笔记")
-REPO = Path(r"E:\a2_QianRuShi\embedded-learning-log")
+REPO = Path(__file__).resolve().parent
+NOTES = REPO.parent / "学习日记"
+if not NOTES.exists():
+    NOTES = Path(r"E:\a2_QianRuShi\笔记")
 ARCHIVE = NOTES / "归档"
 
 
@@ -53,7 +55,7 @@ def sync_body(src: Path):
     dst_dir.mkdir(exist_ok=True)
     dst = dst_dir / f"{month}.md"
 
-    text = src.read_text(encoding="utf-8")
+    text = src.read_text(encoding="utf-8").lstrip("\n")
     # 学习日记/ 比仓库根目录深一层，指向 归档/ 和 guide 的链接要加 ../
     text = text.replace("](归档/", "](../归档/")
     text = text.replace("](learning-log-guide.md)", "](../learning-log-guide.md)")
@@ -73,9 +75,10 @@ def sync_archive():
     dst = REPO / "归档"
     dst.mkdir(exist_ok=True)
     n = 0
-    for f in sorted(ARCHIVE.glob("20*.md")):
-        shutil.copy2(f, dst / f.name)
-        n += 1
+    if ARCHIVE.exists():
+        for f in sorted(ARCHIVE.glob("20*.md")):
+            shutil.copy2(f, dst / f.name)
+            n += 1
     guide = NOTES / "learning-log-guide.md"
     if guide.exists():
         shutil.copy2(guide, REPO / "learning-log-guide.md")
